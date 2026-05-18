@@ -293,6 +293,20 @@ func TestParseLength(t *testing.T) {
 		{name: "missing number", input: "px", wantErr: true},
 		{name: "percentage unsupported", input: "50%", wantErr: true},
 		{name: "nan unsupported", input: "NaNpx", wantErr: true},
+
+		// Edge cases that must continue to work.
+		{name: "plain integer", input: "42", want: Px(42)},
+		{name: "negative zero", input: "-0", want: Px(0)},
+		{name: "leading plus", input: "+42px", want: Px(42)},
+		{name: "decimal value", input: "3.14em", want: Em(3.14)},
+
+		// Scientific notation rejection (CSS L4 <number-token> does not allow exponents).
+		{name: "scientific unitless", input: "1e3", wantErr: true},
+		{name: "scientific capital E unitless", input: "1E3", wantErr: true},
+		{name: "scientific with decimal", input: "1.5e2", wantErr: true},
+		{name: "scientific with negative exponent", input: "1e-2", wantErr: true},
+		{name: "scientific with px", input: "1e3px", wantErr: true},
+		{name: "scientific with sign", input: "+1e3px", wantErr: true},
 	}
 
 	for _, tt := range tests {

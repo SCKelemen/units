@@ -82,6 +82,13 @@ func ParseLength(input string) (Length, error) {
 		return Length{}, fmt.Errorf("invalid length %q: missing numeric value", input)
 	}
 
+	// CSS Values and Units L4 <number-token> grammar does not include an
+	// exponent component. Reject scientific notation before ParseFloat can
+	// silently accept it (e.g. "1e3" → 1000).
+	if strings.ContainsAny(numberPart, "eE") {
+		return Length{}, fmt.Errorf("invalid length %q: scientific notation is not supported (CSS Values L4 <number-token> grammar)", input)
+	}
+
 	value, err := strconv.ParseFloat(numberPart, 64)
 	if err != nil {
 		return Length{}, fmt.Errorf("invalid length %q: %w", input, err)

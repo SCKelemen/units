@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CSS color value types
 - Additional utility functions based on user feedback
 
+## [v1.2.1] - 2026-05-18
+
+Patch release fixing one MEDIUM bug in `ParseLength` caught by an external bug-hunt sweep.
+
+### Fixed
+
+- `ParseLength` no longer silently accepts scientific notation. Inputs like `"1e3"` (previously parsed as `Px(1000)`) now return a clear error. CSS Values and Units L4 `<number-token>` grammar does not include an exponent; this aligns the parser with the spec.
+
+### Tests
+
+- Six new cases in `TestParseLength` covering `"1e3"`, `"1E3"`, `"1.5e2"`, `"1e-2"`, `"1e3px"`, and `"+1e3px"`.
+
 ## [1.0.2] - 2025-12-17
 
 ### Fixed
